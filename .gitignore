@@ -1,0 +1,63 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Environment Variables & Secrets
+.env
+.env.*
+*.env
+*.key
+*.pem
+
+# Large Model Weights & Checkpoints (Edge AI)
+*.onnx
+*.gguf
+*.pt
+*.pth
+*.bin
+*.weights
+*.engine
+*.tflite
+models/*.onnx
+models/*.pt
+models/*.gguf
+models/*.pth
+models/*.bin
+models/*.engine
+models/*.tflite
+
+# Large Media & Datasets
+data/*
+!data/.gitkeep
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.flac
+*.zip
+*.tar.gz
+*.tar
+*.rar
+
+# OS & Editor configurations
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
