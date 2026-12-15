@@ -1,153 +1,46 @@
-# 👁️ NetraVoice (नेत्रVoice)
-> **Offline Edge-AI Spatial Navigation & Audio Radar Engine for the Visually Impaired**
+# 🧭 MargDarshak AI (मार्गदर्शक)
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-1.16+-orange.svg)](https://onnxruntime.ai/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests: Pytest](https://img.shields.io/badge/tests-17%20passed-brightgreen.svg)](tests/)
+> **"Guiding stride, not halting steps"** — Offline Edge-AI Spatial Navigation & Psychoacoustic Audio Co-Pilot for the Visually Impaired
+
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![YOLOv8n](https://img.shields.io/badge/YOLOv8n-Edge%20Vision-green)
+![License](https://img.shields.io/badge/License-MIT-brightgreen)
+![Status](https://img.shields.io/badge/Stage-Algorithm%20PoC%20%28iQOO%20Builders%20Cup%29-orange)
+
+> **iQOO Builders Cup Note:** This repository contains the validated Python/OpenCV algorithm Proof-of-Concept (monocular metric corridor mapping + `<5ms` stereo psychoacoustic synthesis) ahead of our native Android APK port (`CameraX` + `INT8 ONNX/TFLite NPU` + Android Spatial Audio).
 
 ---
 
 ## 📌 Overview
 
-**NetraVoice** is a real-time, low-latency, fully offline Edge-AI spatial awareness and navigation engine designed to empower visually impaired individuals. Operating completely on-device without requiring internet connectivity or cloud infrastructure, NetraVoice converts live camera feeds into spatial stereo radar audio and urgent regional voice alerts.
+**MargDarshak AI** is a real-time, low-latency, fully offline Edge-AI spatial awareness co-pilot designed to empower visually impaired pedestrians. Operating completely on-device without requiring internet connectivity or cloud infrastructure, MargDarshak converts live monocular camera feeds into real-world metric corridor estimates (`X, Z` in meters) and quiet-by-default directional stereo audio cues.
 
-By combining lightweight **YOLOv8n ONNX** object detection with geometric spatial corridor mapping and equal-power stereo sound synthesis, NetraVoice enables intuitive obstacle detection, corridor steering, and emergency collision avoidance.
-
----
-
-## ⚡ Core Features
-
-- 🛰️ **100% Offline Edge Intelligence**: High-speed ONNX Runtime CPU inference with zero cloud dependency and strict privacy preservation.
-- 🎧 **Equal-Power Stereo Audio Radar**: 
-  - Obstacles are dynamically localized in 3D audio space.
-  - Obstacles on the left pan to the left ear; obstacles on the right pan to the right ear.
-  - Pulse frequency and beep intervals dynamically increase as obstacles approach.
-- 📐 **Tri-Zone Corridor Steering & Spatial Mapping**:
-  - Segmented Field of View (FOV): **Left Zone**, **Center Path**, and **Right Zone**.
-  - Distinguishes **Overhead Hazards** (e.g., branches, signs at 880 Hz) from **Ground Hazards** (e.g., curbs, tripping hazards at 440 Hz).
-- 🚨 **Instant Regional Emergency Halts**:
-  - Automatically triggers priority voice interventions when collision is imminent in the direct walking path (< 1.0m).
-  - Native multi-language alerts:
-    - **Marathi (मराठी)**: *"थांबा!"*
-    - **Hindi (हिन्दी)**: *"रुको!"*
-    - **English**: *"Stop!"*
-- 🖥️ **Live Spatial HUD (Heads-Up Display)**: Real-time visual overlay displaying detected bounding boxes, safety zones, distance estimations, latency (ms), and FPS.
+By combining lightweight **YOLOv8n** object detection with geometric spatial corridor mapping and equal-power ITD/IAD stereo sound synthesis, MargDarshak preserves natural environmental hearing when the path is clear and delivers instinctive directional nudges or emergency collision alerts only when needed.
 
 ---
 
-## 🏗️ System Architecture
+## ⚡ Core Architecture & Features
 
-```mermaid
-graph LR
-    A[Camera Feed / Webcam] --> B[Frame Preprocessing 640x640]
-    B --> C[YOLOv8n ONNX Engine]
-    C --> D[NMS Postprocessing & Bounding Boxes]
-    D --> E[SpatialMapper]
-    E -->|Azimuth / Distance / Pitch| F[AudioCoordinator]
-    E -->|Center Hazard < 1.0m| G[Emergency TTS Halt]
-    F --> H[Stereo Headphones / Earbuds]
-    G --> H
-    D --> I[Real-time HUD Visualizer]
-```
-
-### Module Breakdown
-
-| Module | Description |
-|---|---|
-| [`main.py`](file:///main.py) | Application entrypoint, CLI arguments, ONNX inference loop, and HUD visualizer. |
-| [`engine/spatial_mapper.py`](file:///engine/spatial_mapper.py) | Coordinate normalization, corridor segmentation, ground/overhead altitude classification, and distance calculation. |
-| [`audio/sound_engine.py`](file:///audio/sound_engine.py) | Non-blocking thread-safe stereo sine synthesizer (`sounddevice`) and regional TTS audio coordinator (`pyttsx3`). |
-| [`models/`](file:///models/) | Directory for quantized and float32 ONNX model weights (`yolov8n.onnx`). |
-| [`tests/`](file:///tests/) | Full Pytest automated test suite validating environment, pipeline, spatial mapping, and audio synthesis. |
+* **100% Offline Edge Intelligence:** On-device inference with zero cloud latency and strict visual privacy preservation.
+* **Metric 3-Zone Spatial Corridor Engine (`engine/spatial_mapper.py`):**
+  * Translates 2D bounding boxes into real-world lateral offset (`X`) and depth (`Z`) using optical ground-plane projection blended with apparent bounding-box occupancy.
+  * Evaluates **Left**, **Center**, and **Right** walking clearance in real time with temporal hysteresis to prevent audio flickering.
+* **Quiet-by-Default Psychoacoustic Audio Engine (`audio/sound_engine.py`):**
+  * **Path Clear (`0dB` Silence):** Complete silence on unobstructed paths so users retain full awareness of ambient street sounds (traffic, footsteps, voices).
+  * **Directional Guidance (`STEER_LEFT` / `STEER_RIGHT`):** Synthesizes Interaural Time Difference (ITD) and Interaural Amplitude Difference (IAD) stereo chimes panning toward the open corridor.
+  * **Emergency Brake (`STOP`):** Immediate, high-priority dual-frequency warning pulse when an obstacle enters the critical `< 0.85m` collision zone.
 
 ---
 
-## 🚀 Getting Started
-
-### 1. Prerequisites
-
-- Python 3.10 or higher
-- Stereo headphones or earphones (recommended for spatial audio localization)
-- USB Webcam, laptop camera, or mobile phone camera (via DroidCam/IP WebCam)
-
-### 2. Installation
-
-Clone the repository and install dependencies:
+## 🚀 Quickstart (Algorithm PoC)
 
 ```bash
-git clone https://github.com/durveshpawar2007-droid/NetraVoice.git
-cd NetraVoice
-python -m venv .venv
+# 1. Clone the repository
+git clone [https://github.com/durveshpawar2007-droid/MargDarshak-Mobile.git](https://github.com/durveshpawar2007-droid/MargDarshak-Mobile.git)
+cd MargDarshak-Mobile
 
-# On Windows:
-.\.venv\Scripts\activate
-
-# On Linux/macOS:
-source .venv/bin/activate
-
+# 2. Install dependencies
 pip install -r requirements.txt
-```
 
-### 3. Model Setup
-
-Ensure `yolov8n.onnx` is placed in the `models/` directory:
-
-```bash
-# If exporting from Ultralytics:
-yolo export model=yolov8n.pt format=onnx
-# Place the resulting yolov8n.onnx inside models/
-```
-
-### 4. Running NetraVoice
-
-Run with default webcam (ID 0) and Marathi voice alerts:
-```bash
-python main.py --camera 0 --lang mr
-```
-
-Run with Hindi or English voice alerts:
-```bash
-python main.py --camera 0 --lang hi
-python main.py --camera 0 --lang en
-```
-
-Run in Mock / Synthetic test mode (without physical camera):
-```bash
-python main.py --mock
-```
-
-#### CLI Options
-```text
-options:
-  -h, --help            Show this help message and exit
-  --model MODEL         Path to YOLOv8n ONNX model (default: models/yolov8n.onnx)
-  --camera CAMERA       Camera index or video file/stream URL (default: 0)
-  --conf CONF           Confidence threshold for detections (default: 0.20)
-  --nms NMS             NMS IoU threshold (default: 0.45)
-  --lang {mr,hi,en}     Emergency halt language: mr (Marathi), hi (Hindi), en (English)
-  --phone-cam           Enable optimizations for phone camera orientations
-  --mock                Run on synthetic frames for testing without camera
-```
-
----
-
-## 🧪 Testing
-
-Run the automated test suite with `pytest`:
-
-```bash
-pytest -v
-```
-
-Test coverage includes:
-- ONNX model loading and tensor I/O shape verification
-- Real-time equal-power stereo audio panning mathematical properties
-- Spatial mapping corridor classification, distance estimation, and emergency stop triggers
-- Full mock-frame pipeline dry-run
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+# 3. Run real-time spatial radar
+python main.py
